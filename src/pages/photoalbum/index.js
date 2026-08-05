@@ -4,6 +4,7 @@ import Lightbox from "react-image-lightbox";
 import "react-image-lightbox/style.css";
 import Layout from "../../components/Layout";
 import Helmet from "react-helmet";
+import { API_BASE } from "../../api";
 
 export default function PhotoAlbum() {
   const location = useLocation();
@@ -24,7 +25,7 @@ export default function PhotoAlbum() {
   const fetchAlbumPhotos = async (albumId) => {
     try {
       const response = await fetch(
-        `https://google-photos-api-5ivj.onrender.com/photos?albumId=${albumId}&pageToken=${nextPageToken}`
+        `${API_BASE}/photos?albumId=${albumId}&pageToken=${nextPageToken}`
       );
       const data = await response.json();
 
@@ -128,6 +129,7 @@ export default function PhotoAlbum() {
                             className="album-photo"
                             src={photo.thumbnailUrl}
                             loading="lazy"
+                            referrerPolicy="no-referrer"
                             alt="Album Photo"
                             width="200"
                             onClick={() => {

@@ -5,13 +5,14 @@ import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 
 import logo from "../img/logo.png";
+import { API_BASE } from "../api";
 
 const GallerySlider = () => {
   const [albums, setAlbums] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch("https://google-photos-api-5ivj.onrender.com/albums")
+    fetch(`${API_BASE}/albums`)
       .then((response) => response.json())
       .then((data) => {
         const uniqueAlbums = Array.from(
@@ -77,6 +78,8 @@ const GallerySlider = () => {
                 >
                   <img
                     alt={album.name}
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
                     src={album.starredFiles[0]?.previewUrl || logo}
                   />
                   <div className="gallery-carousel-text">
@@ -97,7 +100,9 @@ const GallerySlider = () => {
             >
               <img
                 alt={filteredAlbums[0].name}
-                src={filteredAlbums[0].highResCoverPhoto || logo}
+                loading="lazy"
+                referrerPolicy="no-referrer"
+                src={filteredAlbums[0].starredFiles[0]?.previewUrl || logo}
               />
               <div className="gallery-carousel-text">
                 {filteredAlbums[0].name.replace(keyword, "")}

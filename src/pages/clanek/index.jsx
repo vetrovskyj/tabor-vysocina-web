@@ -40,6 +40,7 @@ export default function ArticlePreview() {
               <p dangerouslySetInnerHTML={{ __html: post.content }} />
               <img
                 src={post.imageUrl.length > 0 ? post.imageUrl : logo}
+                referrerPolicy="no-referrer"
                 alt="Article"
               />
             </div>

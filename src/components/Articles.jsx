@@ -3,6 +3,7 @@ import axios from "axios";
 import { Link } from "react-router-dom";
 
 import logo from "../img/logo.png";
+import { API_BASE } from "../api";
 
 class Articles extends React.Component {
   constructor(props) {
@@ -17,9 +18,7 @@ class Articles extends React.Component {
   async componentDidMount() {
     try {
       // Fetch articles from the backend
-      const response = await axios.get(
-        "https://google-photos-api-5ivj.onrender.com/articles"
-      ); // Update this with your backend URL
+      const response = await axios.get(`${API_BASE}/articles`);
       this.setState({
         posts: response.data, // Set the fetched articles in state
         loading: false, // Set loading to false after fetching
@@ -94,6 +93,7 @@ class Articles extends React.Component {
                   >
                     <img
                       src={post.imageUrl ? post.imageUrl : logo}
+                      referrerPolicy="no-referrer"
                       alt="Article"
                     />
                   </Link>

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { API_BASE } from "../../api";
 
 export default function GalleryAuth() {
   const [password, setPassword] = useState("");
@@ -9,14 +10,11 @@ export default function GalleryAuth() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const response = await fetch(
-        "https://google-photos-api-5ivj.onrender.com/api/validate-password",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ password }),
-        }
-      );
+      const response = await fetch(`${API_BASE}/api/validate-password`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password }),
+      });
       const data = await response.json();
       if (data.success) {
         localStorage.setItem("galleryAccess", "granted");
