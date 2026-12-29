@@ -1,0 +1,251 @@
+.svicen {
+    --candle-h: 40vh;
+    --candle-w: calc(var(--candle-h) * 160 / 300);
+    /* Výška plamene nad patou svícnu */
+    --flame-up: calc(var(--candle-h) * 0.7);
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 40%, #6d4a30, #3a2619 75%);
+    font-family: Georgia, 'Noto Serif', 'Times New Roman', serif;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.svicen__table {
+    position: absolute;
+    inset: 62% 0 0;
+    border-top: 6px solid #a06a38;
+    background:
+        repeating-linear-gradient(180deg, transparent 0 46px, rgba(30, 14, 4, 0.45) 46px 49px),
+        linear-gradient(#7d4d27, #54300f);
+}
+
+.svicen__motto {
+    position: absolute;
+    top: 8%;
+    left: 0;
+    right: 0;
+    padding: 0 24px;
+    text-align: center;
+    font-size: clamp(1.5rem, 4.6vmin + 0.5rem, 3.2rem);
+    font-weight: 400;
+    line-height: 1.25;
+    color: #f3d9a4;
+    text-shadow: 0 2px 3px rgba(0, 0, 0, 0.7);
+    transition: opacity 0.5s;
+}
+
+.svicen--dark .svicen__motto {
+    opacity: 0.35;
+}
+
+/* Otisk v prachu tam, kde svícen původně stál */
+.svicen__mark,
+.svicen__shadow,
+.svicen__leak {
+    position: absolute;
+    width: calc(var(--candle-w) * 0.9);
+    height: calc(var(--candle-w) * 0.25);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}
+
+.svicen__mark {
+    left: var(--spot-x);
+    top: var(--spot-y);
+    background: rgba(40, 20, 6, 0.5);
+    box-shadow: 0 0 0 2px rgba(225, 190, 140, 0.35);
+}
+
+.svicen__shadow {
+    left: var(--x);
+    top: var(--y);
+    width: calc(var(--candle-w) * 1.7);
+    height: calc(var(--candle-w) * 0.6);
+    background: radial-gradient(closest-side, #000 45%, rgba(0, 0, 0, 0.75) 65%, transparent);
+}
+
+.svicen__darkness {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(circle 95vmax at var(--x) calc(var(--y) - var(--flame-up)),
+            rgba(255, 180, 70, 0.28), rgba(20, 8, 0, 0.3) 28%, rgba(5, 2, 0, 0.88) 75%);
+}
+
+.svicen--dark .svicen__darkness {
+    background: rgba(3, 4, 8, 0.95);
+}
+
+/* Slabá záře zpod svícnu, když hráč zhasne, ale svícnem ještě nepohnul */
+.svicen__leak {
+    left: var(--spot-x);
+    top: var(--spot-y);
+    background: #7dffb0;
+    box-shadow: 0 0 22px 8px rgba(90, 255, 160, 0.55);
+    animation: svicen-appear 1.6s ease-out both;
+}
+
+.svicen__candle {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: var(--candle-w);
+    height: var(--candle-h);
+    /* Pata svícnu je v 89 % výšky obrázku */
+    transform: translate(-50%, -89%);
+    cursor: grab;
+    touch-action: none;
+}
+
+.svicen__candle:active {
+    cursor: grabbing;
+}
+
+.svicen__stick,
+.svicen__wick {
+    position: absolute;
+    border: 0;
+    background: none;
+    cursor: inherit;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.svicen__stick {
+    inset: 0;
+}
+
+.svicen__stick svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.svicen--dark .svicen__stick svg {
+    filter: brightness(0.1);
+}
+
+.svicen__stick:focus-visible,
+.svicen__wick:focus-visible {
+    outline: 2px dashed rgba(243, 217, 164, 0.7);
+    border-radius: 12px;
+}
+
+.svicen__wick {
+    left: 50%;
+    bottom: 69%;
+    width: max(44px, 40%);
+    height: max(48px, 30%);
+    transform: translateX(-50%);
+    cursor: pointer;
+}
+
+.svicen__flame,
+.svicen__ember,
+.svicen__smoke {
+    position: absolute;
+    left: 50%;
+    pointer-events: none;
+}
+
+.svicen__flame {
+    bottom: 5%;
+    width: calc(var(--candle-h) * 0.075);
+    height: calc(var(--candle-h) * 0.19);
+    margin-left: calc(var(--candle-h) * -0.0375);
+    border-radius: 50% 50% 50% 50% / 72% 72% 28% 28%;
+    background: radial-gradient(ellipse at 50% 80%, #fff 12%, #ffe58a 38%, #ff9d2e 72%, rgba(255, 90, 0, 0.6));
+    box-shadow: 0 0 30px 10px rgba(255, 170, 60, 0.65), 0 0 90px 40px rgba(255, 140, 40, 0.3);
+    transform-origin: 50% 100%;
+    animation: svicen-flicker 1.7s ease-in-out infinite alternate;
+}
+
+.svicen__ember {
+    bottom: 12%;
+    width: 6px;
+    height: 6px;
+    margin-left: -1px;
+    border-radius: 50%;
+    background: #ff5a1f;
+    box-shadow: 0 0 10px 3px rgba(255, 80, 20, 0.6);
+    animation: svicen-ember 2s ease-in-out infinite alternate;
+}
+
+.svicen__smoke {
+    bottom: 20%;
+    width: 10px;
+    height: 60%;
+    margin-left: -4px;
+    border-radius: 50%;
+    background: rgba(200, 200, 210, 0.35);
+    filter: blur(6px);
+    animation: svicen-smoke 2.4s ease-out both;
+}
+
+.svicen__secret {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: var(--spot-y);
+    padding: 0 20px;
+    transform: translateY(-50%);
+    text-align: center;
+    pointer-events: none;
+}
+
+.svicen__secret p {
+    font-size: clamp(1.5rem, 5vmin + 0.5rem, 3.4rem);
+    line-height: 1.25;
+    overflow-wrap: break-word;
+    color: #b9ffd3;
+    text-shadow: 0 0 8px #4dff9a, 0 0 28px rgba(60, 255, 150, 0.7);
+    animation: svicen-appear 2.4s ease-out both;
+}
+
+@keyframes svicen-appear {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes svicen-flicker {
+    0% {
+        transform: rotate(-2deg) scaleY(1);
+    }
+    40% {
+        transform: rotate(2deg) scaleY(1.07);
+    }
+    70% {
+        transform: rotate(-1deg) scaleY(0.95);
+    }
+    100% {
+        transform: rotate(3deg) scaleY(1.03);
+    }
+}
+
+@keyframes svicen-ember {
+    to {
+        opacity: 0.45;
+    }
+}
+
+@keyframes svicen-smoke {
+    to {
+        opacity: 0;
+        transform: translateY(-90px) scaleX(2.5);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .svicen__flame,
+    .svicen__ember {
+        animation: none;
+    }
+
+    .svicen__smoke {
+        display: none;
+    }
+}

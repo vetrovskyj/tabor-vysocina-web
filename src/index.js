@@ -9,6 +9,7 @@ import Galerie from "./pages/galerie/index";
 import Kontakt from "./pages/kontakt/index";
 import GalleryAuth from "./pages/gallery-auth/GalleryAuth";
 import ArticlePreview from "./pages/clanek";
+import Svicen from "./pages/svicen";
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(
@@ -23,6 +24,8 @@ root.render(
         <Route path="/galerie/:albumTitle/:photoId" element={<PhotoAlbum />} />
         <Route path="/aktuality/:articleTitle" element={<ArticlePreview />} />
         <Route path="/galerie/auth" element={<GalleryAuth />} />
+        {/* Skrytá stránka s hádankou – záměrně na ni nikde neodkazujeme */}
+        <Route path="/svicen" element={<Svicen />} />
       </Routes>
     </Router>
 );
