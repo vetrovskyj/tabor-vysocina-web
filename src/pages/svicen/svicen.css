@@ -33,38 +33,97 @@
     line-height: 1.25;
     color: #f3d9a4;
     text-shadow: 0 2px 3px rgba(0, 0, 0, 0.7);
-    transition: opacity 0.5s;
 }
 
-.svicen--dark .svicen__motto {
-    opacity: 0.35;
+.svicen__slot {
+    position: relative;
+    display: inline-block;
 }
 
-/* Otisk v prachu tam, kde svícen původně stál */
-.svicen__mark,
-.svicen__shadow,
-.svicen__leak {
+.svicen__imprint {
+    opacity: 0.12;
+}
+
+/* Slovo „tma“ vypadá jako část nápisu, ale dá se sundat */
+.svicen__word {
     position: absolute;
-    width: calc(var(--candle-w) * 0.9);
-    height: calc(var(--candle-w) * 0.25);
-    border-radius: 50%;
-    transform: translate(-50%, -50%);
-    pointer-events: none;
+    inset: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-shadow: inherit;
+    cursor: grab;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
 }
 
-.svicen__mark {
-    left: var(--spot-x);
-    top: var(--spot-y);
-    background: rgba(40, 20, 6, 0.5);
-    box-shadow: 0 0 0 2px rgba(225, 190, 140, 0.35);
+/* Větší plocha pro prst */
+.svicen__word::before {
+    content: '';
+    position: absolute;
+    inset: -14px -18px;
+}
+
+.svicen__letters {
+    display: inline-block;
+    animation: svicen-loose 7s ease-in-out infinite;
+    transition: scale 0.8s ease-out;
+}
+
+/* Fixed = souřadnice scény, protože scéna vyplňuje celé okno */
+.svicen__word--taken {
+    position: fixed;
+    inset: auto;
+    z-index: 3;
+    transform: translate(-50%, -50%);
+    transition: top 0.35s cubic-bezier(0.5, 0, 0.9, 0.6);
+}
+
+.svicen__word--under {
+    z-index: 1;
+}
+
+.svicen__word--dragging {
+    cursor: grabbing;
+    transition: none;
+}
+
+.svicen__word--taken .svicen__letters {
+    animation: none;
+}
+
+/* Ve tmě slovo sílí, což napovídá, co s ním */
+.svicen--dark .svicen__word:not(.svicen__word--under) {
+    z-index: 3;
+    color: #0a0812;
+    text-shadow: 0 0 6px #a58cff, 0 0 18px rgba(130, 100, 255, 0.7);
+}
+
+.svicen--dark .svicen__letters {
+    scale: 1.35;
+}
+
+/* V nápisu roste jen doprava, ať nepřekryje sousední slovo */
+.svicen--dark .svicen__word:not(.svicen__word--taken) .svicen__letters {
+    transform-origin: 0 50%;
 }
 
 .svicen__shadow {
+    position: absolute;
     left: var(--x);
     top: var(--y);
     width: calc(var(--candle-w) * 1.7);
     height: calc(var(--candle-w) * 0.6);
+    border-radius: 50%;
+    translate: -50% -50%;
     background: radial-gradient(closest-side, #000 45%, rgba(0, 0, 0, 0.75) 65%, transparent);
+    transition: scale 0.6s ease-out;
+    pointer-events: none;
+}
+
+.svicen__shadow--fed {
+    scale: 1.45;
 }
 
 .svicen__darkness {
@@ -76,16 +135,7 @@
 }
 
 .svicen--dark .svicen__darkness {
-    background: rgba(3, 4, 8, 0.95);
-}
-
-/* Slabá záře zpod svícnu, když hráč zhasne, ale svícnem ještě nepohnul */
-.svicen__leak {
-    left: var(--spot-x);
-    top: var(--spot-y);
-    background: #7dffb0;
-    box-shadow: 0 0 22px 8px rgba(90, 255, 160, 0.55);
-    animation: svicen-appear 1.6s ease-out both;
+    background: rgba(5, 6, 16, 0.86);
 }
 
 .svicen__candle {
@@ -96,8 +146,15 @@
     height: var(--candle-h);
     /* Pata svícnu je v 89 % výšky obrázku */
     transform: translate(-50%, -89%);
+    z-index: 2;
+    transition: transform 0.25s ease-out;
     cursor: grab;
     touch-action: none;
+}
+
+/* Svícen se nadzvedne, když pod něj hráč slovo strká */
+.svicen__candle--lifted {
+    transform: translate(-50%, -106%);
 }
 
 .svicen__candle:active {
@@ -125,9 +182,10 @@
 }
 
 .svicen--dark .svicen__stick svg {
-    filter: brightness(0.1);
+    filter: brightness(0.16);
 }
 
+.svicen__word:focus-visible,
 .svicen__stick:focus-visible,
 .svicen__wick:focus-visible {
     outline: 2px dashed rgba(243, 217, 164, 0.7);
@@ -185,24 +243,78 @@
     animation: svicen-smoke 2.4s ease-out both;
 }
 
+/* Tma zpod svícnu pohltí celou obrazovku */
+.svicen__void {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    background: #000;
+    animation: svicen-swallow 2.4s cubic-bezier(0.7, 0, 0.8, 0.6) both;
+}
+
+.svicen__void span {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    translate: -50% -50%;
+    font-size: 2.4rem;
+    color: #000;
+    text-shadow: 0 0 3px #a58cff, 0 0 10px rgba(130, 100, 255, 0.6);
+    animation: svicen-grow 2.4s ease-in both;
+}
+
 .svicen__secret {
     position: absolute;
-    left: 0;
-    right: 0;
-    top: var(--spot-y);
-    padding: 0 20px;
-    transform: translateY(-50%);
+    inset: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
     text-align: center;
     pointer-events: none;
 }
 
 .svicen__secret p {
-    font-size: clamp(1.5rem, 5vmin + 0.5rem, 3.4rem);
-    line-height: 1.25;
-    overflow-wrap: break-word;
-    color: #b9ffd3;
-    text-shadow: 0 0 8px #4dff9a, 0 0 28px rgba(60, 255, 150, 0.7);
-    animation: svicen-appear 2.4s ease-out both;
+    max-width: 24em;
+    min-width: 0;
+    font-size: clamp(1.6rem, 5vmin + 0.5rem, 3.4rem);
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+    color: #ffe9bd;
+    text-shadow: 0 0 10px rgba(255, 180, 80, 0.8), 0 0 36px rgba(255, 140, 40, 0.6);
+    animation: svicen-appear 2.4s 2.6s ease-out both;
+}
+
+@keyframes svicen-swallow {
+    from {
+        clip-path: circle(0 at var(--x) var(--y));
+    }
+    to {
+        clip-path: circle(150vmax at var(--x) var(--y));
+    }
+}
+
+@keyframes svicen-grow {
+    60% {
+        opacity: 1;
+    }
+    to {
+        scale: 14;
+        opacity: 0;
+    }
+}
+
+@keyframes svicen-loose {
+    0%, 90%, 100% {
+        transform: none;
+    }
+    92%, 96% {
+        transform: rotate(-3deg) translateY(1px);
+    }
+    94%, 98% {
+        transform: rotate(3deg);
+    }
 }
 
 @keyframes svicen-appear {
@@ -241,8 +353,18 @@
 
 @media (prefers-reduced-motion: reduce) {
     .svicen__flame,
-    .svicen__ember {
+    .svicen__ember,
+    .svicen__letters,
+    .svicen__void {
         animation: none;
+    }
+
+    .svicen__void span {
+        display: none;
+    }
+
+    .svicen__secret p {
+        animation-delay: 0s;
     }
 
     .svicen__smoke {

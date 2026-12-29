@@ -1,13 +1,17 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Helmet } from 'react-helmet';
 import './svicen.css';
 
 // Text, který se hráči ukáže po vyřešení hádanky.
 const TAJENKA = 'Sem přijde tajenka';
 
-// Poloha paty svícnu v poměru k velikosti scény (0–1).
-const START = { x: 0.5, y: 0.82 };
-const LIMITS = { minX: 0.16, maxX: 0.84, minY: 0.68, maxY: 0.93 };
+// Polohy jsou v poměru k velikosti scény (0–1), u svícnu jde o střed paty.
+const CANDLE_START = { x: 0.5, y: 0.82 };
+const CANDLE_LIMITS = { minX: 0.16, maxX: 0.84, minY: 0.68, maxY: 0.93 };
+const WORD_LIMITS = { minX: 0.06, maxX: 0.94, minY: 0.04, maxY: 0.96 };
+// Slovo puštěné nad stolem spadne na jeho desku.
+const TABLE_TOP = 0.66;
+const TABLE_LANDING = 0.72;
 const DRAG_THRESHOLD_PX = 6;
 const KEY_STEP = 0.04;
 const KEY_MOVES = {
@@ -17,81 +21,147 @@ const KEY_MOVES = {
   ArrowDown: [0, KEY_STEP],
 };
 
-const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+const clampTo = (limits, { x, y }) => ({
+  x: Math.min(limits.maxX, Math.max(limits.minX, x)),
+  y: Math.min(limits.maxY, Math.max(limits.minY, y)),
+});
 
-// Řešení: odsunout svícen a zhasnout plamen (na pořadí nezáleží).
-const Svicen = () => {
-  const [pos, setPos] = useState(START);
-  const [lit, setLit] = useState(true);
-  const [uncovered, setUncovered] = useState(false);
-  const stageRef = useRef(null);
-  const candleRef = useRef(null);
-  const dragRef = useRef(null);
+// Tažení myší i prstem. Pohyb se sleduje na celém okně, aby rychlý tah malému
+// slovu neutekl. Ukazatel se zachytí až po překročení prahu: klepnutí tak dojde
+// k plameni, ale konec tažení se jako klepnutí nepočítá.
+const useDrag = ({ getOrigin, onMove, onDrop }) => {
+  const [press, setPress] = useState(null);
+  const [dragging, setDragging] = useState(false);
+  const callbacks = useRef(null);
+  useEffect(() => {
+    callbacks.current = { onMove, onDrop };
+  });
 
-  const moveTo = (x, y) => {
-    const next = {
-      x: clamp(x, LIMITS.minX, LIMITS.maxX),
-      y: clamp(y, LIMITS.minY, LIMITS.maxY),
+  useEffect(() => {
+    if (!press) return undefined;
+    let moving = false;
+
+    const handleMove = (e) => {
+      if (e.pointerId !== press.id) return;
+      const dx = e.clientX - press.startX;
+      const dy = e.clientY - press.startY;
+      if (!moving) {
+        if (Math.hypot(dx, dy) < DRAG_THRESHOLD_PX) return;
+        moving = true;
+        setDragging(true);
+        press.target.setPointerCapture(press.id);
+      }
+      callbacks.current.onMove({
+        x: press.origin.x + dx / window.innerWidth,
+        y: press.origin.y + dy / window.innerHeight,
+      });
     };
-    const stage = stageRef.current;
-    const base = candleRef.current.offsetWidth;
-    const aside = Math.abs(next.x - START.x) * stage.clientWidth;
-    const back = (START.y - next.y) * stage.clientHeight;
-    setPos(next);
-    // Posun dolů místo neodkryje, zakryje ho tělo svíčky.
-    setUncovered(aside > base * 0.6 || back > base * 0.45);
-  };
+    const handleEnd = (e) => {
+      if (e.pointerId !== press.id) return;
+      setPress(null);
+      setDragging(false);
+      if (moving) callbacks.current.onDrop();
+    };
 
-  const handlePointerDown = (e) => {
+    window.addEventListener('pointermove', handleMove);
+    window.addEventListener('pointerup', handleEnd);
+    window.addEventListener('pointercancel', handleEnd);
+    return () => {
+      window.removeEventListener('pointermove', handleMove);
+      window.removeEventListener('pointerup', handleEnd);
+      window.removeEventListener('pointercancel', handleEnd);
+    };
+  }, [press]);
+
+  const onPointerDown = (e) => {
     if (!e.isPrimary || e.button !== 0) return;
-    dragRef.current = {
+    setPress({
       id: e.pointerId,
+      target: e.currentTarget,
       startX: e.clientX,
       startY: e.clientY,
-      origin: pos,
-      moving: false,
-    };
+      origin: getOrigin(),
+    });
   };
 
-  const handlePointerMove = (e) => {
-    const drag = dragRef.current;
-    if (!drag || drag.id !== e.pointerId) return;
-    const dx = e.clientX - drag.startX;
-    const dy = e.clientY - drag.startY;
-    if (!drag.moving) {
-      if (Math.hypot(dx, dy) < DRAG_THRESHOLD_PX) return;
-      drag.moving = true;
-      // Zachycení až při tažení, aby obyčejné klepnutí došlo k plameni.
-      e.currentTarget.setPointerCapture(e.pointerId);
-    }
-    const stage = stageRef.current;
-    moveTo(
-      drag.origin.x + dx / stage.clientWidth,
-      drag.origin.y + dy / stage.clientHeight
+  return [dragging, onPointerDown];
+};
+
+// Řešení: sundat z nápisu slovo „tma“, dát ho pod svícen a zhasnout plamen.
+// Na pořadí nezáleží, slovo jde vložit pod svícen, nebo svícen postavit na něj.
+const Svicen = () => {
+  const [candle, setCandle] = useState(CANDLE_START);
+  const [word, setWord] = useState(null); // null = slovo je ještě v nápisu
+  const [lit, setLit] = useState(true);
+  const [solved, setSolved] = useState(false);
+  const candleRef = useRef(null);
+  const wordRef = useRef(null);
+
+  const isUnder = (w, c) => {
+    if (!w) return false;
+    const base = candleRef.current.offsetWidth;
+    return (
+      Math.abs(w.x - c.x) * window.innerWidth < base * 0.5 &&
+      Math.abs(w.y - c.y) * window.innerHeight < base * 0.3
     );
   };
+  const under = isUnder(word, candle);
 
-  const endDrag = () => {
-    dragRef.current = null;
+  const wordCenter = () => {
+    const r = wordRef.current.getBoundingClientRect();
+    return {
+      x: (r.left + r.width / 2) / window.innerWidth,
+      y: (r.top + r.height / 2) / window.innerHeight,
+    };
+  };
+  const moveCandle = (p) => setCandle(clampTo(CANDLE_LIMITS, p));
+  const moveWord = (p) => setWord(clampTo(WORD_LIMITS, p));
+
+  const settleWord = () => {
+    if (under) setWord(candle);
+    else if (word && word.y < TABLE_TOP) setWord({ x: word.x, y: TABLE_LANDING });
   };
 
-  const handleKeyDown = (e) => {
-    const move = KEY_MOVES[e.key];
-    if (!move) return;
+  const [candleDragging, startCandleDrag] = useDrag({
+    getOrigin: () => candle,
+    onMove: moveCandle,
+    onDrop: settleWord,
+  });
+  const [wordDragging, startWordDrag] = useDrag({
+    getOrigin: wordCenter,
+    onMove: moveWord,
+    onDrop: settleWord,
+  });
+
+  const handleKeys = (getPosition, move) => (e) => {
+    const step = KEY_MOVES[e.key];
+    if (!step) return;
     e.preventDefault();
-    moveTo(pos.x + move[0], pos.y + move[1]);
+    const { x, y } = getPosition();
+    move({ x: x + step[0], y: y + step[1] });
   };
+
+  const done = !lit && under && !candleDragging && !wordDragging;
+  useEffect(() => {
+    if (done) setSolved(true);
+  }, [done]);
+
+  const wordClass = [
+    'svicen__word',
+    word && 'svicen__word--taken',
+    under && 'svicen__word--under',
+    wordDragging && 'svicen__word--dragging',
+  ].filter(Boolean).join(' ');
+
+  const candleClass = [
+    'svicen__candle',
+    wordDragging && under && 'svicen__candle--lifted',
+  ].filter(Boolean).join(' ');
 
   return (
     <main
-      ref={stageRef}
       className={`svicen ${lit ? 'svicen--lit' : 'svicen--dark'}`}
-      style={{
-        '--x': `${pos.x * 100}%`,
-        '--y': `${pos.y * 100}%`,
-        '--spot-x': `${START.x * 100}%`,
-        '--spot-y': `${START.y * 100}%`,
-      }}
+      style={{ '--x': `${candle.x * 100}%`, '--y': `${candle.y * 100}%` }}
     >
       <Helmet>
         <html lang="cs" />
@@ -100,25 +170,32 @@ const Svicen = () => {
       </Helmet>
 
       <div className="svicen__table" />
-      <h1 className="svicen__motto">Pod svícnem je největší tma</h1>
-      <div className="svicen__mark" />
-      <div className="svicen__shadow" />
+      <h1 className="svicen__motto">
+        Pod svícnem je největší{' '}
+        <span className="svicen__slot">
+          {/* Drží v nápisu místo, když je slovo pryč. */}
+          <span className="svicen__imprint" aria-hidden="true">tma</span>
+          <button
+            ref={wordRef}
+            type="button"
+            className={wordClass}
+            style={word ? { left: `${word.x * 100}%`, top: `${word.y * 100}%` } : undefined}
+            onKeyDown={handleKeys(wordCenter, moveWord)}
+            onPointerDown={startWordDrag}
+          >
+            <span className="svicen__letters">tma</span>
+          </button>
+        </span>
+      </h1>
+      <div className={`svicen__shadow ${under ? 'svicen__shadow--fed' : ''}`} />
       <div className="svicen__darkness" />
-      {!lit && !uncovered && <div className="svicen__leak" />}
 
-      <div
-        ref={candleRef}
-        className="svicen__candle"
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={endDrag}
-        onPointerCancel={endDrag}
-      >
+      <div ref={candleRef} className={candleClass} onPointerDown={startCandleDrag}>
         <button
           type="button"
           className="svicen__stick"
           aria-label="Svícen"
-          onKeyDown={handleKeyDown}
+          onKeyDown={handleKeys(() => candle, moveCandle)}
         >
           <svg viewBox="0 0 160 300" aria-hidden="true">
             <defs>
@@ -164,9 +241,14 @@ const Svicen = () => {
         </button>
       </div>
 
+      {solved && (
+        <div className="svicen__void" aria-hidden="true">
+          <span>tma</span>
+        </div>
+      )}
       {/* Tajenka se do stránky vloží až po vyřešení. */}
       <div className="svicen__secret" role="status">
-        {!lit && uncovered && <p>{TAJENKA}</p>}
+        {solved && <p>{TAJENKA}</p>}
       </div>
     </main>
   );
