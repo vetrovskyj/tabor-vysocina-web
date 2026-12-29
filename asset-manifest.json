@@ -1,7 +1,7 @@
 {
   "files": {
-    "main.css": "/static/css/main.ac98a343.css",
-    "main.js": "/static/js/main.5fd6540c.js",
+    "main.css": "/static/css/main.67726d23.css",
+    "main.js": "/static/js/main.952a3a05.js",
     "static/media/budova.jpg": "/static/media/budova.e2ac36f2b3719e0f016b.jpg",
     "static/media/foto1.jpg": "/static/media/foto1.d17cc24e01b7e8e97f57.jpg",
     "static/media/hriste.jpg": "/static/media/hriste.90ad16478d95168cdcb2.jpg",
@@ -13,21 +13,21 @@
     "static/media/catapult_ikona.svg": "/static/media/catapult_ikona.8db31f000c8480dfa0c4dd34ed61d4d3.svg",
     "static/media/slick.svg": "/static/media/slick.2630a3e3eab21c607e21.svg",
     "static/media/slick.eot": "/static/media/slick.a4e97f5a2a64f0ab1323.eot",
-    "static/media/information-button.svg": "/static/media/information-button.d5c57075663662aa7f7c100896c9f93a.svg",
-    "static/media/man-in-suit-and-tie.svg": "/static/media/man-in-suit-and-tie.300da7a2ee0134115ce17aa60fba8c1d.svg",
     "static/media/slick.ttf": "/static/media/slick.c94f7671dcc99dce43e2.ttf",
+    "static/media/information-button.svg": "/static/media/information-button.a5da4738b6721d4417cf37294e8f6a72.svg",
+    "static/media/man-in-suit-and-tie.svg": "/static/media/man-in-suit-and-tie.30f53438e28aeaf924432bf5eec8b5b3.svg",
     "static/media/slick.woff": "/static/media/slick.295183786cd8a1389865.woff",
-    "static/media/cell-phone.svg": "/static/media/cell-phone.cdb30759cddc63311656c904f888d7b8.svg",
-    "static/media/cards-icon-orange.svg": "/static/media/cards-icon-orange.c6f256d564e7261225264903b3c2ed42.svg",
-    "static/media/hygiene-icon-orange.svg": "/static/media/hygiene-icon-orange.0b6975ab960c8ad420d0c93caf8742d7.svg",
+    "static/media/cell-phone.svg": "/static/media/cell-phone.4e6f023898e84f7ddb7f2e5eaf7c4560.svg",
+    "static/media/cards-icon-orange.svg": "/static/media/cards-icon-orange.6d0e552205446932dfcb61f67fb5a6c2.svg",
+    "static/media/hygiene-icon-orange.svg": "/static/media/hygiene-icon-orange.d61d07a31d35518bb28044a7efa79684.svg",
     "index.html": "/index.html",
-    "static/media/tshirt-icon-orange.svg": "/static/media/tshirt-icon-orange.f64c54b39162e41f97edf78768d4a972.svg",
-    "static/media/arrow-icon.svg": "/static/media/arrow-icon.e6c1d42292ac59d52ccd1a55303aa753.svg",
-    "main.ac98a343.css.map": "/static/css/main.ac98a343.css.map",
-    "main.5fd6540c.js.map": "/static/js/main.5fd6540c.js.map"
+    "static/media/tshirt-icon-orange.svg": "/static/media/tshirt-icon-orange.431abd8feb39178554db2856cfee5fd8.svg",
+    "static/media/arrow-icon.svg": "/static/media/arrow-icon.3da7b4140ded1c19c370a9a817da65cf.svg",
+    "main.67726d23.css.map": "/static/css/main.67726d23.css.map",
+    "main.952a3a05.js.map": "/static/js/main.952a3a05.js.map"
   },
   "entrypoints": [
-    "static/css/main.ac98a343.css",
-    "static/js/main.5fd6540c.js"
+    "static/css/main.67726d23.css",
+    "static/js/main.952a3a05.js"
   ]
 }
