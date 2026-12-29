@@ -1,7 +1,7 @@
 {
   "files": {
-    "main.css": "/static/css/main.67726d23.css",
-    "main.js": "/static/js/main.952a3a05.js",
+    "main.css": "/static/css/main.b16158de.css",
+    "main.js": "/static/js/main.5080c158.js",
     "static/media/budova.jpg": "/static/media/budova.e2ac36f2b3719e0f016b.jpg",
     "static/media/foto1.jpg": "/static/media/foto1.d17cc24e01b7e8e97f57.jpg",
     "static/media/hriste.jpg": "/static/media/hriste.90ad16478d95168cdcb2.jpg",
@@ -23,11 +23,11 @@
     "index.html": "/index.html",
     "static/media/tshirt-icon-orange.svg": "/static/media/tshirt-icon-orange.431abd8feb39178554db2856cfee5fd8.svg",
     "static/media/arrow-icon.svg": "/static/media/arrow-icon.3da7b4140ded1c19c370a9a817da65cf.svg",
-    "main.67726d23.css.map": "/static/css/main.67726d23.css.map",
-    "main.952a3a05.js.map": "/static/js/main.952a3a05.js.map"
+    "main.b16158de.css.map": "/static/css/main.b16158de.css.map",
+    "main.5080c158.js.map": "/static/js/main.5080c158.js.map"
   },
   "entrypoints": [
-    "static/css/main.67726d23.css",
-    "static/js/main.952a3a05.js"
+    "static/css/main.b16158de.css",
+    "static/js/main.5080c158.js"
   ]
 }
