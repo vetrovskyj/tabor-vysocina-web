@@ -11,8 +11,16 @@ import GalleryAuth from "./pages/gallery-auth/GalleryAuth";
 import ArticlePreview from "./pages/clanek";
 import Svicen from "./pages/svicen";
 
+// Skrytá stránka s hádankou, záměrně na ni nikde neodkazujeme. Běží na čisté
+// adrese /svicen (bez #), proto stojí mimo HashRouter. Na hostingu ji obslouží
+// build/svicen.html, který vytváří skript "postbuild".
+const isSvicen = /^\/svicen(\.html)?\/?$/.test(window.location.pathname);
+
 const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(
+  isSvicen ? (
+    <Svicen />
+  ) : (
     <Router>
       <Routes>
         <Route path="/" element={<Home />} />
@@ -24,8 +32,7 @@ root.render(
         <Route path="/galerie/:albumTitle/:photoId" element={<PhotoAlbum />} />
         <Route path="/aktuality/:articleTitle" element={<ArticlePreview />} />
         <Route path="/galerie/auth" element={<GalleryAuth />} />
-        {/* Skrytá stránka s hádankou – záměrně na ni nikde neodkazujeme */}
-        <Route path="/svicen" element={<Svicen />} />
       </Routes>
     </Router>
+  )
 );
